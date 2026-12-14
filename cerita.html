@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Map | WebGIS SMA Negeri Kota Bogor</title>
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hh:64px;--th:58px;--bg:#f2dcde;--bar:#ebc9cc;--plum:#6b1a4a;--ink:#3a2030;--acc:#f77f00}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;padding-top:var(--hh);font-family:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+
+/* Header WebGIS */
+header{position:fixed;top:0;left:0;right:0;z-index:2000;height:var(--hh);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(12px,3vw,28px);color:#fff;background:linear-gradient(135deg,#a83a6e,#45102f);font-family:Inter,system-ui,sans-serif}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:#fff;text-decoration:none}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3)}
+.logo svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+nav.main{display:flex;gap:6px}
+nav.main a{padding:8px 14px;border-radius:999px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;opacity:.88}
+nav.main a:hover{background:rgba(255,255,255,.15);opacity:1}
+nav.main a.on{background:rgba(255,255,255,.22);opacity:1}
+.open{padding:9px 14px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.open:hover{background:#e07000}
+
+/* Sampul */
+.hero{position:relative;display:flex;align-items:center;min-height:calc(100vh - var(--hh));background:#4a3a3f url("foto/sman1.jpg") center/cover no-repeat}
+.hero .card{max-width:1100px;margin:40px clamp(16px,6.5vw,126px);padding:clamp(22px,3.6vw,50px);background:rgba(241,214,218,.9)}
+.hero h1{margin:0 0 20px;font:800 clamp(30px,4.8vw,68px)/1.07 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum)}
+.hero .sub{margin:0 0 26px;font-size:clamp(18px,2.3vw,33px);line-height:1.5;color:#4a2b3d}
+.hero .by{margin:0;font-size:clamp(16px,1.6vw,22px);font-weight:600;color:#2f1a27}
+.hero .dt{margin:6px 0 0;font-size:clamp(15px,1.4vw,20px);color:#4a2b3d}
+.down{position:absolute;left:clamp(16px,2.4vw,36px);bottom:28px;display:grid;place-items:center;width:44px;height:60px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.down svg{width:26px;height:56px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* Tab sekolah */
+#tabs{position:sticky;top:var(--hh);z-index:1500;height:var(--th);background:var(--bar);border-bottom:1px solid rgba(107,26,74,.22)}
+#tabs .sc{display:flex;gap:clamp(26px,3vw,48px);align-items:center;height:100%;overflow-x:auto;scrollbar-width:none;padding:0 clamp(16px,6vw,96px)}
+#tabs .sc::-webkit-scrollbar{display:none}
+#tabs a{flex:none;padding:6px 0;color:var(--ink);text-decoration:none;font-size:clamp(15px,1.25vw,18px);border-bottom:2px solid transparent;white-space:nowrap}
+#tabs a:hover{color:var(--plum)}
+#tabs a.on{color:var(--plum);font-weight:500;border-bottom-color:var(--plum)}
+.arr{position:absolute;top:0;bottom:0;display:none;width:60px;border:0;cursor:pointer;color:var(--plum);font-size:26px}
+.arr.l{left:0;background:linear-gradient(90deg,var(--bar) 55%,transparent)}
+.arr.r{right:0;background:linear-gradient(270deg,var(--bar) 55%,transparent)}
+
+/* Bagian sekolah */
+.sec{max-width:1240px;margin:0 auto;padding:clamp(44px,7vw,90px) clamp(16px,3vw,32px) 8px;scroll-margin-top:calc(var(--hh) + var(--th))}
+.sec h2{margin:0 0 clamp(20px,3vw,36px);text-align:center;font:800 clamp(26px,3.7vw,50px)/1.1 Inter,sans-serif;letter-spacing:-.02em;color:var(--plum)}
+.bd::after{content:"";display:block;clear:both}
+.mapfig{float:left;width:min(47%,540px);margin:0 clamp(18px,3vw,44px) 14px 0}
+.mini{height:clamp(280px,31vw,400px);background:#e6d1d3}
+.mapfig figcaption{margin-top:10px;text-align:center;font-size:clamp(14px,1.2vw,17px);color:#5b4452}
+.txt p{margin:0 0 1.2em;font-size:clamp(17px,1.5vw,22px);line-height:1.9}
+.txt em{font-style:italic}
+.txt ol{margin:0 0 1.2em;padding-left:1.4em;font-size:clamp(17px,1.5vw,22px);line-height:1.9}
+.txt li{margin-bottom:.35em}
+
+/* Penutup */
+.end{max-width:1240px;margin:0 auto;padding:clamp(50px,7vw,90px) clamp(16px,3vw,32px) clamp(60px,8vw,100px);text-align:center}
+.end h2{margin:0 0 10px;font:800 clamp(24px,3vw,38px)/1.15 Inter,sans-serif;color:var(--plum)}
+.end p{margin:0 0 22px;font-size:clamp(16px,1.4vw,20px)}
+.btn{display:inline-block;margin:4px;padding:13px 24px;border-radius:12px;font:700 15px Inter,sans-serif;text-decoration:none}
+.btn.p{background:var(--plum);color:#fff}
+.btn.p:hover{background:#561239}
+.btn.s{background:rgba(107,26,74,.12);color:var(--plum)}
+.btn.s:hover{background:rgba(107,26,74,.2)}
+
+.sch-wrap{background:none;border:0}
+.pin{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.pin svg{display:block;width:100%;height:100%}
+.leaflet-bar a{color:var(--plum)}
+
+@media (max-width:900px){.open{display:none}}
+@media (max-width:760px){
+  .logo span{display:none}
+  .mapfig{float:none;width:100%;margin:0 0 18px}
+  .down{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">
+    <i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i>
+    <span>WebGIS Bogor</span>
+  </a>
+  <nav class="main" aria-label="Navigasi utama">
+    <a href="index.html">Beranda</a>
+    <a href="peta.html">Peta</a>
+    <a class="on" href="cerita.html" aria-current="page">Story Map</a>
+  </nav>
+  <a class="open" href="https://storymaps.arcgis.com/stories/8cce448a672b482fbd703132b16b60ed" target="_blank" rel="noopener">Versi ArcGIS</a>
+</header>
+
+<section class="hero">
+  <div class="card">
+    <h1>Gedung, Kenangan, dan Cerita SMA Negeri Kota Bogor</h1>
+    <p class="sub">Menelusuri jejak berdirinya SMA Negeri di Kota Bogor, dari masa kolonial hingga kini.</p>
+    <p class="by">Azzahra Apriliana (2406432135)</p>
+    <p class="dt">11 November 2026</p>
+  </div>
+  <a class="down" href="#s1" aria-label="Mulai membaca"><svg viewBox="0 0 26 56"><path d="M13 2v50M5 44l8 8 8-8"/></svg></a>
+</section>
+
+<div id="tabs">
+  <button class="arr l" id="al" aria-label="Geser ke kiri">&larr;</button>
+  <div class="sc" id="sc"></div>
+  <button class="arr r" id="ar" aria-label="Geser ke kanan">&rarr;</button>
+</div>
+
+<main id="isi"></main>
+
+<section class="end">
+  <h2>Lihat semuanya di peta</h2>
+  <p>Jelajahi lokasi kesepuluh SMA Negeri ini di peta interaktif.</p>
+  <a class="btn p" href="peta.html">Buka peta lengkap</a>
+  <a class="btn s" href="index.html">Kembali ke Beranda</a>
+</section>
+
+<script src="js/leaflet.js"></script>
+<script src="data/Merged_4.js"></script>
+<script src="data/SMAN1KOTABOGORkml_0.js"></script>
+<script>
+(function(){
+
+/* =====================================================
+   ISI CERITA (dari Story Map ArcGIS)
+   Tiap sekolah berisi daftar paragraf (p).
+   Untuk mengubah teks, edit tulisan di dalam tanda ` `
+   ===================================================== */
+var CERITA = [
+ {no:1, p:[
+  `SMA Negeri 1 Bogor mulai didirikan pada tahun 1946 oleh Prof. Garnadi Prawiro Sudirdja, yang dikenal sebagai Bapak Biologi Nasional. Pada awalnya sekolah ini bernama SPMA (Sekolah Pertanian Menengah Atas) dan menjadi satu-satunya sekolah menengah atas di Kota Bogor. Kegiatan belajar saat itu berlangsung di sebuah rumah di Jl. Paledang No. 17 dengan enam ruangan.`,
+  `Pada 2 April 1950, sekolah pindah ke Jl. Ir. H. Juanda No. 16, menempati gedung bekas MULO peninggalan zaman Belanda yang sempat direbut pejuang Indonesia pada masa perang gerilya. Pada 1952, sekolah dibagi menjadi SMA 1 dan SMA 2 di satu lokasi, hingga keduanya berdiri sendiri pada 1970-1972. Hingga kini, bangunan sekolah masih mempertahankan ciri arsitektur kolonial dan berada di kawasan bersejarah dekat Istana Bogor dan Kebun Raya.`
+ ]},
+ {no:2, p:[
+  `Lokasi SMA Negeri 1 Bogor dan SMA Negeri 2 Bogor sama-sama di Jalan Ir. Djuanda No.16 Bogor (sekarang SMA Negeri 1 Bogor) dengan waktu belajar bergantian antara ke dua SMA Negeri tersebut 3 hari pagi dan 3 hari siang. Akibat terjadinya perubahan kurikulum 1968, menyebabkan SMA N 1 Bogor dan SMA N 2 Bogor harus memiliki semua jurusan, sehingga SMA N 2 Bogor lokasi belajarnya di beberapa tempat (karena tidak cukup menempati satu lokasi) yaitu di Paledang (sekarang SMP N 7 Bogor), Jalan Pakuan (sekarang SMA N 3 Bogor), Jalan Ciremai Ujung (sekarang SMP N 3 Bogor).`,
+  `Pada masa kepemimpinan Bapak Duyeh Effendi, B.A. lokasi SMA N 2 dipindahkan ke sebuah gedung tua kosong peninggalan Sekolah China bernama “CHEN CHUNG” di Jalan Mantarena no. 9. Akhir masa pimpinan Kepala Sekolah Bapak Yusuf selesai pembuatan gedung baru di Jalan Keranji Ujung no.1 Budi Agung Bogor, tetapi kepindahan penuh ke Budi Agung dilakukan pada masa kepemimpinan Bapak Drs. H. Zainal Abidin sehingga SMA 2 Bogor memiliki 2 lokasi yaitu: lokasi Mantarena No. 9 untuk kegiatan pembelajaran kelas XII, sedangkan lokasi Jalan Keranji Ujung No. 1 Budi Agung digunakan untuk semua urusan kegiatan administrasi sekolah dan kegiatan pembelajaran kelas X dan kelas XI. Namun sejak Juli 2011 SMA Negeri 2 Bogor memusatkan seluruh kegiatan pembelajaran kelas X, XI dan XII di Budi Agung.`
+ ]},
+ {no:3, p:[
+  `SMA Negeri 3 Bogor resmi berdiri tanggal 1 Juli 1981. Mulanya merupakan SMA Baranangsiang yang didirikan oleh Bang Ali Sadikin (Alm.) dan sebagai cikal bakal dari SMA Negeri 3 Bogor. Gedung ini pernah digunakan oleh SMA Negeri 3 Bogor dan SMA Negeri 2 Bogor. Akhirnya SMA Negeri 3 Bogor diputuskan untuk menempati lokasi ini dengan suatu harapan akan tumbuh menjadi besar seperti SMA negeri lainnya di Indonesia.`,
+  `Seiring dengan prestasi yang diraih, baik akademik maupun nonakademik, SMA Negeri 3 Bogor menjelma menjadi sekolah unggulan di Kota Bogor, oleh sebab itu mulai tahun pelajaran 2002-2003, SMA Negeri 3 Bogor menjadi satu-satunya sekolah negeri yang dipercaya Pemda Kota Bogor melalui Dinas Pendidikan Kota Bogor untuk melaksanakan program Akselerasi, sehingga pada tahun ini merupakan angkatan ke-9. Kepercayaan pemerintah dan masyarakat semakin meningkat, ini dibuktikan pada tahun 2007-2008 SMA Negeri 3 Bogor menjadi Rintisan Sekolah Bertaraf Internasional`
+ ]},
+ {no:4, p:[
+  `Pada tahun 1981, di wilayah Kotamadya Dati II Bogor berdiri secara serentak tiga SMA Negeri, yaitu : SMA Negeri 3, SMA Negeri 4 dan SMA Negeri 5 yang mana sebelum tahun 1981 hanya ada SMA Negeri 1 dan SMA Negeri 2 di wilayah Kotamadya. SMA Negeri 4 Bogor lahir pada tanggal 1 Juli 1981 dengan Surat Keputusan Menteri Pendidikan dan Kebudayaan Nomor 0219/0/1981 tanggal 14 Juli 1981. Pada awal mula berdiri, SMA Negeri 4 menginduk di SMA Negeri 3 mulai tahun 1981-1982 yang berlokasi di Jalan Pakuan No. 4, Kelurahan Baranangsiang, Kecamatan Bogor Timur, Kota Bogor, sedangkan SMA Negeri 5 menginduk di SMP Negeri 6 Gang Kelor. Tahun 1982 SMA Negeri 4 mendapat jatah lahan sekolah berlokasi di kawasan Bogor Selatan, sedangkan SMA Negeri 5 mendapat lahan sekolah di kawasan Bogor Barat. Kini, SMA Negeri 4 Bogor telah mengalami kemajuan yang sangat pesat, hal ini telah dibuktikan dengan berbagai prestasi yang telah diukir.`,
+  `Sejak pertengahan tahun 2012, SMA 4 Bogor tidak lagi beralamat di Jalan Dreded V yang pada masa itu gerbang utama masih berhadapan dengan SMP Negeri 9 Kota Bogor. Hal tersebut terkait setelah pemugaran sekolah secara besar-besaran pada tahun 2011 dan pemindahan pintu gerbang masuk, maka alamat sekolah pun berubah yang semula di Jalan Dreded V sejak tahun 2012 alamatnya menjadi Jalan Dreded No. 36 Bogor hingga sekarang dan gerbang utama yang dahulu membelakangi Jalan Dreded kini menghadap langsung ke Jalan Dreded, jalan yang menghubungkan antara Bogor Nirwana Residence (BNR) dan Jalan Pahlawan, Kecamatan Bogor Selatan, Kota Bogor. Dalam sejarahnya SMA Negeri 4 Kota Bogor maupun sekolah-sekolah lainnya di seluruh Indonesia yang berdiri di era Orde Baru hingga era Reformasi telah terjadi perubahan penamaan sekolah dari masa ke masa sesuai dengan perubahan kebijakan dan kurikulum di Indonesia, antara lain :`,
+  `<ol><li>SMA Negeri IV Kotamadya Dati II Bogor (1981-1982)</li><li>SMA Negeri 4 Kotamadya Dati II Bogor (1982-1994)</li><li>SMU/SLTA Negeri 4 Kotamadya Dati II Bogor (1994-1999)</li><li>SMU/SLTA Negeri 4 Kota Bogor (1999-2004)</li><li>SMA Negeri 4 Kota Bogor (2004-sekarang)</li></ol>`
+ ]},
+ {no:5, p:[
+  `SMA Negeri 5 Kota Bogor adalah sekolah negeri yang terletak di Jalan Manunggal 22 Kecamatan Bogor Barat Kota Bogor. Lokasinya cukup strategis dan nyaman karena tidak berada di depan jalan utama (Dr. Sumeru), melainkan di jalan Manunggal. Jaraknya dari jalan utama ke lokasi sekolah kurang lebih 100 meter.`,
+  `SMA Negeri 5 Kota Bogor didirikan sejak tanggal 14 Juli 1981 dengan kondisi belum memiliki gedung sendiri dan masih <em>menumpang</em> di SMP Negeri 6 Kota Bogor, Gang Kelor. Pada saat itu hanya ada 4 kelas untuk 40 siswa/kelas. Dikarenakan pagi harinya digunakan oleh siswa SMP, maka siang harinya kelas digunakan oleh siswa SMA.`
+ ]},
+ {no:6, p:[
+  `SMAN 6 BOGOR merupakan salah satu sekolah jenjang SMA berstatus Negeri yang berada di wilayah Kec. Tanah Sareal, Kota Bogor, Jawa Barat. SMAN 6 BOGOR didirikan pada tanggal 15 Juli 1991 dengan Nomor SK Pendirian 0426/0/1991 yang berada dalam naungan Kementerian Pendidikan dan Kebudayaan. Dalam kegiatan pembelajaran, sekolah yang memiliki 1003 siswa ini dibimbing oleh 41 guru yang profesional di bidangnya. Kepala Sekolah SMAN 6 BOGOR saat ini adalah Denty Dentrijadi. Operator yang bertanggung jawab adalah Muhamad Muhsin`
+ ]},
+ {no:7, p:[
+  `SMA Negeri 7 Bogor adalah sekolah hasil alih fungsi dari (Sekolah Guru Olahraga) SGO ke SMA. SGO berdiri sejak tahun 1976 dengan Kepala Sekolah pertama bernama Drs. Sutrisno yang memimpin SGO dari tahun 1976 – 1984. Pemimpin SGO yang kedua Drs. Endang Supratman (1984-1987) dan yang ketiga Drs. Rosadi Wirasubrata (1987 – 1991). Mulai tanggal 5 September 1991 SGO beralih fungsi menjadi SMA Negeri 7 Bogor.`
+ ]},
+ {no:8, p:[
+  `SMA Negeri 8 Bogor merupakan salah satu sekolah negeri yang lahir dari perkembangan Kota Bogor pada era 1990-an. Sekolah ini resmi berdiri berdasarkan SK Pendirian Nomor 0260/O/1994 tertanggal 5 Oktober 1994, dan SK tersebut sekaligus menjadi izin operasionalnya. Sekolah ini berlokasi di Jl. BTN Ciparigi No. 60, Kelurahan Ciparigi, Kecamatan Bogor Utara, di lingkungan permukiman yang berbeda dari SMA tertua di pusat kota. Dari awalnya, sekolah ini terus berkembang hingga kini memiliki puluhan rombongan belajar dan berakreditasi A. Sekolah ini juga dikenal sebagai Sekolah Adiwiyata Nasional dan memiliki ekstrakurikuler pencak silat yang kerap melahirkan atlet berprestasi.`
+ ]},
+ {no:9, p:[
+  `SMA Negeri 9 Kota Bogor merupakan salah satu sekolah negeri unggulan di Kota Bogor yang memiliki sejarah panjang. Pada awalnya, sekolah ini merupakan Kartini School, sekolah kepandaian putri yang berdiri sejak 2 Mei 1915 dan terinspirasi dari perjuangan Raden Ajeng Kartini sebagai pahlawan emansipasi wanita Indonesia, dalam memperjuangkan hak pendidikan perempuan pribumi. Setelah Indonesia merdeka, gedung sekolah sempat difungsikan sebagai Sekolah Pendidikan Guru (SPG) hingga tahun 1990, kemudian dihibahkan kepada SMAN 6 Kota Bogor. Perkembangan baru terjadi pada tahun 1999, ketika Pemerintah Kota Bogor membuka SMA baru, yaitu SMA Negeri 9 Kota Bogor, sebagai filial dari SMA Negeri 6. Sekolah ini kemudian diresmikan pada Mei 2001 dengan Kepala Sekolah pertama Bapak Drs. Juskardi dan PLH Bapak Drs. H. Ahmad Dahlan.`
+ ]},
+ {no:10, p:[
+  `SMA Negeri 10 Bogor berdiri pada awal 2000-an, ketika Kota Bogor membutuhkan lebih banyak sekolah menengah atas di kawasan barat kota. Sekolah ini resmi didirikan berdasarkan SK Pendirian Nomor 421.45-96-2002 tertanggal 31 Mei 2002. Lokasinya di Jl. Pinang Raya, Komplek Yasmin Sektor VI, Kelurahan Curugmekar, Kecamatan Bogor Barat, di lingkungan perumahan Yasmin. Sebagai salah satu SMA negeri termuda di Kota Bogor, sekolah ini terus berkembang hingga berakreditasi A pada 2019 dan kini menerapkan Kurikulum Merdeka. Menurut data Agustus 2025, jumlah siswanya mencapai 945 orang.`
+ ]}
+];
+/* ===================================================== */
+
+var PIN_SVG='<svg viewBox="0 0 60 78" aria-hidden="true"><path d="M30 76C30 76 4 46 4 28a26 26 0 0 1 52 0c0 18-26 48-26 48z" fill="#e5071c"/><path d="M30 2a26 26 0 0 1 26 26c0 18-26 48-26 48z" fill="#000" opacity=".13"/><circle cx="30" cy="28" r="19" fill="#fff"/><g transform="translate(0 4)" fill="#333"><rect x="29.6" y="9" width=".9" height="7"/><path d="M30.5 9l5 1.6-5 1.6z"/><path d="M22.5 22.5L30 15.5l7.5 7z"/><rect x="24" y="22.5" width="12" height="15.5"/><rect x="15.5" y="26.5" width="8.5" height="11.5"/><rect x="36" y="26.5" width="8.5" height="11.5"/><rect x="14.5" y="38" width="31" height="2"/><g fill="#fff"><circle cx="30" cy="19.6" r="1.7"/><path d="M17.3 28.7h2.3v2.6h-2.3zM20.4 28.7h2.3v2.6h-2.3zM17.3 32.8h2.3v2.6h-2.3zM20.4 32.8h2.3v2.6h-2.3zM37.8 28.7h2.3v2.6h-2.3zM40.9 28.7h2.3v2.6h-2.3zM37.8 32.8h2.3v2.6h-2.3zM40.9 32.8h2.3v2.6h-2.3zM26.2 25.2h2.4v2.8h-2.4zM31.4 25.2h2.4v2.8h-2.4zM26.2 29h2.4v2.8h-2.4zM31.4 29h2.4v2.8h-2.4z"/><path d="M28.4 38v-3.7a1.6 1.6 0 0 1 3.2 0V38z"/></g></g></svg>';
+function val(v){return v==null?'':String(v).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
+
+/* Cocokkan nomor sekolah ke titik di data */
+var feats=[];
+[window.json_Merged_4, window.json_SMAN1KOTABOGORkml_0].forEach(function(d){if(d&&d.features) feats=feats.concat(d.features);});
+function cari(no){
+  for(var i=0;i<feats.length;i++){
+    var f=feats[i], n=val(f.properties&&f.properties.Name), m=n.match(/\d+/);
+    if(m && +m[0]===no && f.geometry && f.geometry.type==='Point')
+      return [f.geometry.coordinates[1], f.geometry.coordinates[0]];
+  }
+  return null;
+}
+
+/* Tab dan bagian sekolah */
+var tabs='', isi='';
+CERITA.forEach(function(c){
+  var nama='SMA Negeri '+c.no+' Kota Bogor';
+  tabs+='<a href="#s'+c.no+'" data-id="s'+c.no+'">'+nama+'</a>';
+  isi+='<section class="sec" id="s'+c.no+'"><h2>'+nama+'</h2><div class="bd">'+
+       '<figure class="mapfig"><div class="mini" data-no="'+c.no+'"></div><figcaption>Peta '+nama+'</figcaption></figure>'+
+       '<div class="txt">'+c.p.map(function(t){return t.indexOf('<ol')===0?t:'<p>'+t+'</p>';}).join('')+'</div></div></section>';
+});
+document.getElementById('sc').innerHTML=tabs;
+document.getElementById('isi').innerHTML=isi;
+
+/* Peta kecil per sekolah (dimuat saat mendekati layar) */
+var ICON=L.divIcon({className:'sch-wrap',html:'<div class="pin" style="width:30px;height:39px">'+PIN_SVG+'</div>',iconSize:[30,39],iconAnchor:[15,38]});
+function buatPeta(el){
+  if(el._ok) return; el._ok=true;
+  var ll=cari(+el.getAttribute('data-no')); if(!ll) return;
+  var m=L.map(el,{scrollWheelZoom:false,zoomSnap:0.5}).setView(ll,16);
+  L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',{subdomains:['mt0','mt1','mt2','mt3'],maxZoom:20,attribution:'Map data &copy; Google'}).addTo(m);
+  L.marker(ll,{icon:ICON}).addTo(m);
+}
+var minis=document.querySelectorAll('.mini');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){buatPeta(e.target);io.unobserve(e.target);}});},{rootMargin:'400px 0px'});
+  minis.forEach(function(el){io.observe(el);});
+}else{minis.forEach(buatPeta);}
+
+/* Tab aktif mengikuti gulir */
+var links=[].slice.call(document.querySelectorAll('#tabs a')), secs=[].slice.call(document.querySelectorAll('.sec')), sc=document.getElementById('sc');
+var curId=null, tick=false;
+function setActive(id){
+  if(id===curId) return; curId=id;
+  links.forEach(function(a){
+    var on=a.getAttribute('data-id')===id; a.classList.toggle('on',on);
+    if(on) sc.scrollTo({left:a.offsetLeft-sc.clientWidth/2+a.clientWidth/2,behavior:'smooth'});
+  });
+}
+function onScroll(){
+  if(tick) return; tick=true;
+  requestAnimationFrame(function(){
+    tick=false; var id=null;
+    secs.forEach(function(s){if(s.getBoundingClientRect().top<=170) id=s.id;});
+    setActive(id);
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+/* Panah geser tab */
+var al=document.getElementById('al'), ar=document.getElementById('ar');
+function arrows(){
+  al.style.display=sc.scrollLeft>8?'block':'none';
+  ar.style.display=(sc.scrollLeft+sc.clientWidth<sc.scrollWidth-8)?'block':'none';
+}
+al.onclick=function(){sc.scrollBy({left:-300,behavior:'smooth'});};
+ar.onclick=function(){sc.scrollBy({left:300,behavior:'smooth'});};
+sc.addEventListener('scroll',arrows,{passive:true}); window.addEventListener('resize',arrows); arrows();
+})();
+</script>
+</body>
+</html>

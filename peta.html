@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WebGIS SMA Negeri Kota Bogor</title>
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fira+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#6b1a4a;--pri-d:#4a1034;--acc:#f77f00;--ink:#3a2030;--mut:#7a5868;--glass:rgba(250,238,240,.9);--line:rgba(107,26,74,.16);--sh:0 8px 26px rgba(74,16,52,.22);--bar:#ebc9cc;--hl:#ffe08a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+#map{position:fixed;inset:0;z-index:0;background:#efe0e2}
+.panel{position:absolute;z-index:1000;background-color:var(--glass);background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(107,26,74,.08) 27px 28px);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(107,26,74,.2);border-radius:16px;box-shadow:0 5px 0 rgba(107,26,74,.16),var(--sh)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+
+/* Judul + pencarian */
+#left{position:absolute;z-index:1000;top:12px;left:12px;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#left .panel{position:relative;pointer-events:auto}
+#brand{padding:14px 14px 12px 42px}
+#brand::before{content:"";position:absolute;top:0;bottom:0;left:28px;width:2px;background:rgba(214,69,90,.5)}
+#brand mark{color:inherit;background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 .06em}
+#lst{margin:0;padding:0;list-style:none;max-height:min(260px,30vh);overflow:auto}
+#lst button{width:100%;display:flex;align-items:center;gap:10px;padding:8px 6px;border:0;background:none;border-radius:10px;text-align:left;font-size:13px}
+#lst button:hover,#lst button:focus-visible{background:#f3d8dc}
+#lst b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e5071c;color:#fff;font-size:12px}
+.cnt{font-family:Inter,sans-serif;padding:2px 8px;border-radius:999px;background:#f3d8dc;color:var(--pri-d);font-size:12px;font-weight:600}
+.back{display:inline-block;margin-bottom:8px;padding:5px 10px;border-radius:999px;background:#f3d8dc;color:var(--pri-d);font-size:12px;font-weight:600;text-decoration:none}
+.back:hover{background:#e9c3ca}
+.back+.back{margin-left:6px}
+#brand h1{margin:0;font:800 18px/1.25 Inter,sans-serif;color:var(--pri)}
+#brand p{margin:2px 0 10px;font:600 18px/1.15 Caveat,cursive;color:var(--mut)}
+.search{position:relative}
+.search input{width:100%;height:42px;padding:0 14px 0 40px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.search input:focus{outline:2px solid var(--pri);border-color:transparent}
+.search svg{position:absolute;left:13px;top:12px;width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2}
+#res{margin:8px 0 0;padding:4px;list-style:none;max-height:260px;overflow:auto;border-radius:12px;background:#fff;border:1px solid var(--line)}
+#res[hidden]{display:none}
+#res button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:9px 10px;border:0;background:none;border-radius:8px;font-size:13px}
+#res button:hover,#res button:focus-visible{background:#f3d8dc}
+#res small{color:var(--mut);font-size:11px;white-space:nowrap}
+#res .none{padding:10px;font-size:13px;color:var(--mut)}
+
+/* Panel layer */
+#layers{top:12px;right:12px;width:270px}
+.hd{font-family:Inter,sans-serif;width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:0;background:none;font-size:14px;font-weight:600;text-align:left}
+.hd svg{width:18px;height:18px;stroke:var(--pri);fill:none;stroke-width:2;flex:none}
+.hd .chev{margin-left:auto;transition:transform .2s}
+.closed .chev{transform:rotate(-90deg)}
+.body{padding:2px 14px 14px}
+.closed .body{display:none}
+.sec{margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--mut)}
+.sw{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13.5px;cursor:pointer}
+.sw input{position:absolute;opacity:0}
+.track{position:relative;flex:none;width:36px;height:20px;border-radius:20px;background:#d9bfc6;transition:background .2s}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw input:checked+.track{background:var(--pri)}
+.sw input:checked+.track::after{transform:translateX(16px)}
+.sw input:focus-visible+.track{outline:2px solid var(--pri);outline-offset:2px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chips{display:flex;gap:6px}
+.chips label{flex:1}
+.chips input{position:absolute;opacity:0}
+.chips span{display:block;text-align:center;padding:7px 4px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer}
+.chips input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+.chips input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+#exp{width:100%;margin-top:14px;padding:11px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-size:13px;font-weight:600;box-shadow:0 4px 0 var(--pri-d);transition:transform .12s,box-shadow .12s}
+#exp:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--pri-d)}
+
+/* Legenda */
+#legend{left:12px;bottom:24px;width:210px}
+.lg{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px}
+.lg i{display:block;flex:none;width:22px}
+.pin.sm{width:24px;height:31px}
+.pin.lg{width:36px;height:47px}
+.pin{width:40px;height:52px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));transition:transform .15s;transform-origin:50% 100%}
+.pin:hover{transform:scale(1.15)}
+.pin svg{display:block;width:100%;height:100%}
+.lg .pin{width:20px;height:26px;filter:none}
+.lg .pin:hover{transform:none}
+.lg .sk{height:12px;width:12px;padding:0;margin:0 5px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.lg .bd{height:0;border-top:2px dashed var(--pri)}
+.lg .vl{height:12px;background:rgba(224,143,167,.35);border:1px solid var(--pri);border-radius:3px}
+.lg .rd{height:0;border-top:2px solid #9b8890}
+
+/* Kontrol Leaflet */
+.leaflet-bar{border:0!important;border-radius:12px;overflow:hidden;box-shadow:var(--sh)!important}
+.leaflet-bar a{width:38px;height:38px;line-height:38px;background:var(--glass);color:var(--ink);border-bottom:1px solid var(--line)}
+.leaflet-bar a:hover{background:#fff}
+.leaflet-control-attribution{background:rgba(255,255,255,.7)!important;border-radius:8px 0 0 0;font-size:10px}
+
+/* Popup */
+.leaflet-popup-content-wrapper{border-radius:6px;padding:0;background:#fff;box-shadow:0 14px 34px rgba(74,16,52,.34);overflow:visible}
+.leaflet-popup-content-wrapper::before{content:"";position:absolute;top:-11px;left:50%;width:76px;height:22px;margin-left:-38px;background:rgba(244,184,196,.88);transform:rotate(-3deg);z-index:4}
+.leaflet-container a.leaflet-popup-close-button{top:8px;right:8px;width:26px;height:26px;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--pri);font:700 16px/26px Inter,sans-serif;text-align:center;z-index:5}
+.ph-miss{padding:10px 16px;background:#f6e3e6;color:var(--mut);font-size:12px}
+.ph{display:block;width:100%;height:150px;object-fit:cover;background:#f0d6da;border-radius:6px 6px 0 0}
+.leaflet-popup-content{margin:0;font-family:inherit}
+.pc{padding:14px 16px 12px;min-width:220px}
+.pt{font:800 17px/1.2 Inter,sans-serif;color:var(--pri);padding-right:14px;margin-bottom:8px}
+.pi{width:100%;border-collapse:collapse;font-size:13px}
+.pi th{width:34%;text-align:left;vertical-align:top;padding:6px 8px 6px 0;font-weight:500;color:var(--mut)}
+.pi td{padding:6px 0;border-top:1px solid var(--line);word-break:break-word}
+.pi tr:first-child td{border-top:0}
+.pl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pl{display:inline-block;padding:8px 14px;border-radius:9px;background:var(--pri);color:#fff!important;text-decoration:none;font-size:12px;font-weight:600;box-shadow:0 3px 0 var(--pri-d)}
+.pl:hover{background:var(--pri-d)}
+.pl.s{background:#f3d8dc;color:var(--pri-d)!important;box-shadow:0 3px 0 #d9aab3}
+.pl.s:hover{background:#e9c3ca}
+.leaflet-tooltip{border:0;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.2);font:600 12px Inter,sans-serif;color:var(--ink)}
+
+.leaflet-bar a svg{width:16px;height:16px;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#status{bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:999px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#status .sep{width:1px;height:14px;background:var(--line)}
+#coord{min-width:128px;color:var(--mut)}
+#status .leaflet-control{float:none;margin:0}
+#status .leaflet-control-scale-line{margin:0;padding:0 6px;background:none;border-color:var(--pri-d);color:var(--ink);font-size:11px;text-shadow:none;box-shadow:none}
+@media (max-width:650px){
+  #left{width:calc(100vw - 24px - 56px)}
+  #status{left:auto;right:64px;bottom:28px;transform:none;padding:6px 12px}
+  #coord,#status .sep{display:none}
+  #brand p{display:none}
+  #layers{width:auto;min-width:48px}
+  #layers.closed .hd span{display:none}
+  #layers.closed .chev{display:none}
+  #layers:not(.closed){width:min(270px,calc(100vw - 24px))}
+  #legend{bottom:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+/* Legenda di pojok kanan bawah, di samping tombol zoom */
+@media (min-width:900px){#legend{left:auto!important;right:64px!important;bottom:24px!important}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="left">
+<section id="brand" class="panel">
+  <a class="back" href="index.html">&#8592; Kembali ke Beranda</a><a class="back" href="cerita.html">Story Map</a>
+  <h1><mark>SMA Negeri</mark> Kota Bogor</h1>
+  <p>Persebaran sekolah, batas wilayah, dan jaringan jalan</p>
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Cari sekolah atau kelurahan" autocomplete="off" aria-label="Cari sekolah atau kelurahan">
+    <ul id="res" hidden></ul>
+  </div>
+</section>
+
+<section id="listp" class="panel">
+  <button class="hd" id="listBtn" aria-expanded="true">
+    <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    <span>Daftar sekolah</span><span class="cnt" id="lcount"></span>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="body"><ul id="lst"></ul></div>
+</section>
+</div>
+
+<section id="layers" class="panel">
+  <button class="hd" id="layersBtn" aria-expanded="true">
+    <svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+    <span>Layer</span>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="body">
+    <div id="sw"></div>
+    <div class="sec">Peta dasar</div>
+    <div class="chips">
+      <label><input type="radio" name="base" value="google" checked><span>Google</span></label>
+      <label><input type="radio" name="base" value="positron"><span>Terang</span></label>
+      <label><input type="radio" name="base" value="sat"><span>Satelit</span></label>
+    </div>
+    <button id="exp">Unduh data sekolah (GeoJSON)</button>
+  </div>
+</section>
+
+<section id="legend" class="panel">
+  <button class="hd" id="legendBtn" aria-expanded="true">
+    <span>Legenda</span>
+    <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="body">
+    <div class="lg"><i class="pin" id="legpin"></i>SMA Negeri</div>
+    <div class="lg"><i class="bd"></i>Batas administrasi</div>
+    <div class="lg"><i class="vl"></i>Kelurahan / desa</div>
+    <div class="lg"><i class="rd"></i>Jalan</div>
+  </div>
+</section>
+
+<div id="status" class="panel" aria-live="off">
+  <span id="coord">Arahkan kursor ke peta</span><i class="sep"></i><span id="zoomlv">Zoom</span>
+</div>
+
+<script src="js/leaflet.js"></script>
+<script src="data/SMAN1KOTABOGORkml_0.js"></script>
+<script src="data/ADMINISTRASI_LN_25K_1.js"></script>
+<script src="data/ADMINISTRASIDESA_AR_25K_2.js"></script>
+<script src="data/JALAN_LN_25K_3.js"></script>
+<script src="data/Merged_4.js"></script>
+<script>
+(function(){
+var $ = function(id){return document.getElementById(id);};
+var HOME = [[-6.645057714340261,106.71830681345399],[-6.522646500866438,106.8868209514829]];
+var map = L.map('map',{zoomControl:false,preferCanvas:true,minZoom:10,maxZoom:20,zoomSnap:0.25}).fitBounds(HOME,{padding:[24,24]});
+map.attributionControl.setPrefix('Leaflet &middot; qgis2web');
+
+/* Peta dasar */
+var BASE = {
+  positron: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20,attribution:'Tiles &copy; Esri'}),
+  google: L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',{subdomains:['mt0','mt1','mt2','mt3'],maxZoom:20,attribution:'Map data &copy; Google'}),
+  sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:20,attribution:'Tiles &copy; Esri'})
+};
+var curBase = BASE.google.addTo(map);
+
+/* Kontrol zoom + tombol tampilan awal */
+var zc = L.control.zoom({position:'bottomright'}).addTo(map).getContainer();
+var hb = L.DomUtil.create('a','',zc);
+hb.href='#'; hb.title='Tampilan awal'; hb.setAttribute('role','button'); hb.setAttribute('aria-label','Kembali ke tampilan awal'); hb.innerHTML='&#8962;';
+L.DomEvent.on(hb,'click',function(e){L.DomEvent.preventDefault(e);map.flyToBounds(HOME,{padding:[24,24]});});
+
+/* Layar penuh */
+var fb=L.DomUtil.create('a','',zc);
+fb.href='#'; fb.title='Layar penuh'; fb.setAttribute('role','button'); fb.setAttribute('aria-label','Layar penuh');
+fb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+if(document.documentElement.requestFullscreen){
+  L.DomEvent.on(fb,'click',function(e){
+    L.DomEvent.preventDefault(e);
+    if(document.fullscreenElement){document.exitFullscreen();}else{document.documentElement.requestFullscreen();}
+  });
+  document.addEventListener('fullscreenchange',function(){setTimeout(function(){map.invalidateSize();},200);});
+}else{fb.style.display='none';}
+
+/* Skala peta, koordinat kursor, level zoom */
+var sc=L.control.scale({metric:true,imperial:false}).addTo(map);
+$('status').insertBefore(sc.getContainer(),$('status').firstChild);
+map.on('mousemove',function(e){$('coord').textContent=e.latlng.lat.toFixed(5)+', '+e.latlng.lng.toFixed(5);});
+function zl(){$('zoomlv').textContent='Zoom '+(Math.round(map.getZoom()*10)/10);}
+map.on('zoomend',zl); zl();
+
+/* Helper popup */
+function val(v){return v==null?'':String(v).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+window.fotoErr=function(img){
+  var ex=['jpg','jpeg','png','webp'], i=+img.getAttribute('data-i')+1;
+  if(i<ex.length){img.setAttribute('data-i',i);img.src=img.getAttribute('data-b')+'.'+ex[i];}
+  else{var d=document.createElement('div');d.className='ph-miss';d.textContent='Foto belum tersedia (mencari: '+img.getAttribute('data-b')+'.jpg)';img.parentNode.replaceChild(d,img);}
+};
+function card(title,rows,extra,top){
+  var t='';
+  rows.forEach(function(r){var v=val(r[1]); if(v) t+='<tr><th>'+esc(r[0])+'</th><td>'+esc(v)+'</td></tr>';});
+  return (top||'')+'<div class="pc"><div class="pt">'+esc(title||'Tanpa nama')+'</div>'+(t?'<table class="pi">'+t+'</table>':'')+(extra||'')+'</div>';
+}
+function pane(n,z){map.createPane(n).style.zIndex=z;}
+pane('pVil',410); pane('pBnd',420); pane('pRoad',430); pane('pSch',450);
+
+var INDEX=[], seen={};
+
+/* Sekolah (titik) */
+var PIN_SVG='<svg viewBox="0 0 60 78" aria-hidden="true"><path d="M30 76C30 76 4 46 4 28a26 26 0 0 1 52 0c0 18-26 48-26 48z" fill="#e5071c"/><path d="M30 2a26 26 0 0 1 26 26c0 18-26 48-26 48z" fill="#000" opacity=".13"/><circle cx="30" cy="28" r="19" fill="#fff"/><g transform="translate(0 4)" fill="#333"><rect x="29.6" y="9" width=".9" height="7"/><path d="M30.5 9l5 1.6-5 1.6z"/><path d="M22.5 22.5L30 15.5l7.5 7z"/><rect x="24" y="22.5" width="12" height="15.5"/><rect x="15.5" y="26.5" width="8.5" height="11.5"/><rect x="36" y="26.5" width="8.5" height="11.5"/><rect x="14.5" y="38" width="31" height="2"/><g fill="#fff"><circle cx="30" cy="19.6" r="1.7"/><path d="M17.3 28.7h2.3v2.6h-2.3zM20.4 28.7h2.3v2.6h-2.3zM17.3 32.8h2.3v2.6h-2.3zM20.4 32.8h2.3v2.6h-2.3zM37.8 28.7h2.3v2.6h-2.3zM40.9 28.7h2.3v2.6h-2.3zM37.8 32.8h2.3v2.6h-2.3zM40.9 32.8h2.3v2.6h-2.3zM26.2 25.2h2.4v2.8h-2.4zM31.4 25.2h2.4v2.8h-2.4zM26.2 29h2.4v2.8h-2.4zM31.4 29h2.4v2.8h-2.4z"/><path d="M28.4 38v-3.7a1.6 1.6 0 0 1 3.2 0V38z"/></g></g></svg>';
+var ICON_S=L.divIcon({className:'sch-wrap',html:'<div class="pin sm">'+PIN_SVG+'</div>',iconSize:[24,31],iconAnchor:[12,30],popupAnchor:[0,-28],tooltipAnchor:[0,-28]});
+var ICON_L=L.divIcon({className:'sch-wrap',html:'<div class="pin lg">'+PIN_SVG+'</div>',iconSize:[36,47],iconAnchor:[18,46],popupAnchor:[0,-43],tooltipAnchor:[0,-43]});
+var MARKERS=[], isBig=map.getZoom()>=14;
+function curIcon(){return isBig?ICON_L:ICON_S;}
+map.on('zoomend',function(){
+  var b=map.getZoom()>=14; if(b===isBig) return;
+  isBig=b; MARKERS.forEach(function(m){m.setIcon(curIcon());});
+});
+$('legpin').innerHTML=PIN_SVG;
+function schoolLayer(data){
+  return L.geoJSON(data,{
+    filter:function(f){var n=val((f.properties||{}).Name).toLowerCase();return !(n&&seen[n]);},
+    pointToLayer:function(f,ll){var m=L.marker(ll,{icon:curIcon(),pane:'pSch',riseOnHover:true}); MARKERS.push(m); return m;},
+    onEachFeature:function(f,l){
+      var p=f.properties||{}, c=f.geometry&&f.geometry.coordinates;
+      if(!c||typeof c[0]!=='number') return;
+      var lat=c[1], lng=c[0], name=val(p.Name);
+      var link='<div class="pl-row">'+
+        '<a class="pl" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+lat+','+lng+'&travelmode=driving">Rute ke sini</a>'+
+        '<a class="pl s" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+lat+','+lng+'">Google Maps</a></div>';
+      // Foto: foto/sman<nomor>.jpg, mis. "SMAN 6 KOTA BOGOR" -> foto/sman6.jpg
+      var num=name.match(/\d+/), base='foto/sman'+(num?num[0]:name.toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+      var foto=name?'<img class="ph" src="'+base+'.jpg" data-b="'+base+'" data-i="0" alt="Foto '+esc(name)+'" onerror="fotoErr(this)">':'';
+      l.bindPopup(card(name,[['Keterangan',p.description],['Koordinat',lat.toFixed(6)+', '+lng.toFixed(6)]],link,foto),{maxWidth:300,minWidth:260});
+      l.on('popupopen',function(e){var im=e.popup.getElement().querySelector('.ph'); if(im) im.addEventListener('load',function(){e.popup.update();});});
+      if(name) l.bindTooltip(esc(name),{direction:'top'});
+      var key=name.toLowerCase();
+      if(name && !seen[key]){seen[key]=1; INDEX.push({n:key,name:name,kind:'Sekolah',go:function(){
+        map.flyTo([lat,lng],16,{duration:.8}); setTimeout(function(){l.openPopup();},850);
+      }});}
+    }
+  });
+}
+var gSch = L.featureGroup([schoolLayer(json_Merged_4), schoolLayer(json_SMAN1KOTABOGORkml_0)]).addTo(map);
+
+/* Kelurahan / desa (poligon) */
+var VIL={pane:'pVil',color:'#6b1a4a',weight:1,opacity:.5,fillColor:'#e08fa7',fillOpacity:.16};
+var lVil = L.geoJSON(json_ADMINISTRASIDESA_AR_25K_2,{
+  style:function(){return VIL;},
+  onEachFeature:function(f,l){
+    var p=f.properties||{}, name=val(p.NAMOBJ)||val(p.WADMKD);
+    l.bindPopup(card(name,[['Kecamatan',p.WADMKC],['Kota',p.WADMKK],['Provinsi',p.WADMPR]]),{maxWidth:300});
+    l.bindTooltip(esc(name),{sticky:true});
+    l.on('mouseover',function(){this.setStyle({fillOpacity:.4,weight:2});});
+    l.on('mouseout',function(){lVil.resetStyle(this);});
+    if(name){INDEX.push({n:name.toLowerCase(),name:name,kind:'Kelurahan',go:function(){
+      map.fitBounds(l.getBounds(),{maxZoom:15}); setTimeout(function(){l.openPopup();},400);
+    }});}
+  }
+}).addTo(map);
+
+/* Batas administrasi (garis) dan jalan (garis) */
+var lBnd = L.geoJSON(json_ADMINISTRASI_LN_25K_1,{pane:'pBnd',interactive:false,
+  style:function(){return {color:'#6b1a4a',weight:2,opacity:.85,dashArray:'6 4'};}}).addTo(map);
+var lRoad = L.geoJSON(json_JALAN_LN_25K_3,{pane:'pRoad',interactive:false,
+  style:function(){return {color:'#9b8890',weight:1.2,opacity:.9};}}).addTo(map);
+
+/* Panel layer: switch */
+var OV=[
+  {id:'sch',label:'SMA Negeri',color:'#e5071c',layer:gSch},
+  {id:'vil',label:'Kelurahan / desa',color:'#e8a9b8',layer:lVil},
+  {id:'bnd',label:'Batas administrasi',color:'#6b1a4a',layer:lBnd},
+  {id:'road',label:'Jalan',color:'#9b8890',layer:lRoad}
+];
+$('sw').innerHTML=OV.map(function(o){
+  return '<label class="sw"><input type="checkbox" data-id="'+o.id+'" checked><span class="track"></span><i class="dot" style="background:'+o.color+'"></i>'+o.label+'</label>';
+}).join('');
+$('sw').addEventListener('change',function(e){
+  var o=OV.filter(function(x){return x.id===e.target.getAttribute('data-id');})[0];
+  if(!o) return;
+  e.target.checked?map.addLayer(o.layer):map.removeLayer(o.layer);
+});
+document.querySelectorAll('input[name=base]').forEach(function(r){
+  r.addEventListener('change',function(){map.removeLayer(curBase);curBase=BASE[r.value].addTo(map);curBase.bringToBack();});
+});
+
+/* Panel bisa dilipat */
+function fold(btnId,boxId,startClosed){
+  var b=$(btnId), box=$(boxId);
+  function set(c){box.classList.toggle('closed',c);b.setAttribute('aria-expanded',String(!c));}
+  b.addEventListener('click',function(){set(!box.classList.contains('closed'));});
+  set(startClosed);
+}
+var small=window.innerWidth<650;
+fold('layersBtn','layers',small); fold('legendBtn','legend',small); fold('listBtn','listp',small||window.innerHeight<900);
+
+/* Pencarian */
+var inp=$('q'), box=$('res'), cur=[];
+function render(list){
+  cur=list;
+  if(!inp.value.trim()){box.hidden=true;box.innerHTML='';return;}
+  box.hidden=false;
+  box.innerHTML=list.length?list.map(function(e,i){return '<li><button type="button" data-i="'+i+'"><span>'+esc(e.name)+'</span><small>'+e.kind+'</small></button></li>';}).join(''):'<li class="none">Tidak ditemukan</li>';
+}
+function activate(e){
+  if(e.kind==='Sekolah'){var cb=document.querySelector('[data-id=sch]'); if(!cb.checked){cb.checked=true;map.addLayer(gSch);}}
+  if(e.kind==='Kelurahan'){var cv=document.querySelector('[data-id=vil]'); if(!cv.checked){cv.checked=true;map.addLayer(lVil);}}
+  e.go();
+}
+function pick(i){
+  var e=cur[i]; if(!e) return;
+  activate(e); box.hidden=true; inp.blur();
+}
+inp.addEventListener('input',function(){
+  var q=inp.value.trim().toLowerCase();
+  render(q.length<2?[]:INDEX.filter(function(e){return e.n.indexOf(q)>-1;}).slice(0,7));
+  if(q.length<2&&q.length>0){box.hidden=true;}
+});
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pick(0);}if(e.key==='Escape'){box.hidden=true;}});
+box.addEventListener('click',function(e){var b=e.target.closest('button'); if(b) pick(+b.getAttribute('data-i'));});
+
+/* Daftar sekolah (urut nomor SMAN) */
+function nomor(e){var m=e.name.match(/\d+/);return m?+m[0]:999;}
+var schools=INDEX.filter(function(e){return e.kind==='Sekolah';}).sort(function(a,b){return nomor(a)-nomor(b);});
+$('lcount').textContent=schools.length;
+$('lst').innerHTML=schools.map(function(e,i){
+  var n=nomor(e);
+  return '<li><button type="button" data-i="'+i+'"><b>'+(n===999?'&bull;':n)+'</b><span>'+esc(e.name)+'</span></button></li>';
+}).join('');
+$('lst').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b) return;
+  activate(schools[+b.getAttribute('data-i')]);
+  if(small){$('listp').classList.add('closed');$('listBtn').setAttribute('aria-expanded','false');}
+});
+
+/* Ekspor GeoJSON */
+$('exp').addEventListener('click',function(){
+  var blob=new Blob([JSON.stringify(json_Merged_4)],{type:'application/geo+json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='sma_negeri_kota_bogor.geojson';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gedung, Kenangan, dan Cerita SMA Negeri Kota Bogor | WebGIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fira+Sans:wght@400;500;600&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#6b1a4a;--plum-d:#4a1034;--pink:#f4dfe1;--pink-l:#f9eced;--bar:#ebc9cc;--ink:#3a2030;--mut:#7a5868;--hl:#ffe08a;--red:#e5071c;--ml:78px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--pink-l)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+h1,h2,h3,.nav,.btn,.st b{font-family:Inter,system-ui,sans-serif}
+
+/* ===== Hero: kertas buku tulis ===== */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;background-color:var(--pink);
+  background-image:
+    linear-gradient(90deg,transparent calc(var(--ml) - 1px),rgba(214,69,90,.5) calc(var(--ml) - 1px),rgba(214,69,90,.5) calc(var(--ml) + 1px),transparent calc(var(--ml) + 1px)),
+    repeating-linear-gradient(0deg,transparent 0 35px,rgba(107,26,74,.13) 35px 36px)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,5vw,64px) 0 calc(var(--ml) + 26px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--plum);text-decoration:none}
+.logo i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--plum)}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.links{display:flex;gap:clamp(14px,2.4vw,28px)}
+.links a{font-size:15px;font-weight:600;color:var(--plum);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+.links a:hover{border-bottom-color:var(--plum)}
+.hero main{flex:1;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:24px clamp(20px,5vw,64px) 56px calc(var(--ml) + 26px)}
+.tag{display:inline-block;padding:7px 14px;border-radius:8px;background:var(--hl);color:#4a3200;font:700 12px Inter,sans-serif;letter-spacing:.03em;transform:rotate(-2deg);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+h1{margin:20px 0 16px;font-weight:800;font-size:clamp(32px,4.4vw,62px);line-height:1.1;letter-spacing:-.025em;color:var(--plum)}
+h1 mark{color:inherit;background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 .06em}
+.lead{margin:0 0 28px;max-width:540px;font-size:clamp(16px,1.5vw,20px);line-height:1.7}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn.p{background:var(--plum);color:#fff;box-shadow:0 6px 0 var(--plum-d)}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--plum-d)}
+.btn.s{background:#fff;color:var(--plum);border:2px solid var(--plum)}
+.btn.s:hover{background:var(--pink-l)}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.st{min-width:116px;padding:12px 18px;border-radius:14px;background:#fff;border:1px solid rgba(107,26,74,.16);box-shadow:0 4px 0 rgba(107,26,74,.14)}
+.st b{display:block;font-size:26px;font-weight:800;color:var(--plum)}
+.st small{font-size:12.5px;color:var(--mut)}
+
+/* ===== Kolase foto polaroid ===== */
+.collage{position:relative;height:clamp(440px,44vw,620px)}
+.pol{position:absolute;margin:0;padding:10px 10px 12px;background:#fff;box-shadow:0 12px 28px rgba(74,16,52,.28);transition:transform .25s,z-index .25s}
+.pol::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;margin-left:-42px;background:rgba(244,184,196,.8);transform:rotate(-3deg)}
+.pol img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#e6c9cd}
+.pol figcaption{margin-top:6px;text-align:center;font:600 clamp(17px,1.7vw,22px)/1.1 Caveat,cursive;color:var(--plum)}
+.pol:hover{transform:rotate(0) scale(1.05);z-index:5}
+.p1{top:0;left:6%;width:54%;transform:rotate(-4deg)}
+.p2{top:5%;right:0;width:45%;transform:rotate(5deg)}
+.p3{top:41%;left:0;width:43%;transform:rotate(3deg);z-index:2}
+.p4{top:46%;right:7%;width:47%;transform:rotate(-3deg);z-index:3}
+
+/* ===== Bagian lain ===== */
+section.blk{max-width:1120px;margin:0 auto;padding:clamp(52px,7vw,84px) clamp(20px,4vw,40px) 0}
+section.blk h2{margin:0 0 8px;font-size:clamp(26px,3.2vw,38px);font-weight:800;letter-spacing:-.02em;color:var(--plum)}
+section.blk>p{margin:0 0 28px;max-width:640px;line-height:1.7;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.f{padding:22px;border-radius:18px;background:#fff;border:1px solid rgba(107,26,74,.12);box-shadow:0 5px 0 rgba(107,26,74,.1)}
+.f i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:14px;border-radius:12px;background:var(--bar)}
+.f svg{width:22px;height:22px;stroke:var(--plum);fill:none;stroke-width:2}
+.f h3{margin:0 0 6px;font-size:16px;color:var(--ink)}
+.f p{margin:0;font-size:14.5px;line-height:1.6;color:var(--mut)}
+
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.tile{position:relative;display:block;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--bar);box-shadow:0 5px 0 rgba(107,26,74,.14);text-decoration:none}
+.tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.tile:hover img{transform:scale(1.07)}
+.tile b{position:absolute;top:10px;left:10px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font:700 13px Inter,sans-serif;border:2px solid #fff;z-index:1}
+.tile .cap{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(58,17,41,.88));color:#fff;font:600 13.5px Inter,sans-serif}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.stp{padding:22px;border-radius:18px;background:#fff;border:1px solid rgba(107,26,74,.12);box-shadow:0 5px 0 rgba(107,26,74,.1)}
+.stp .n{display:grid;place-items:center;width:38px;height:38px;margin-bottom:14px;border-radius:50%;background:var(--plum);color:#fff;font:800 16px Inter,sans-serif}
+.stp h3{margin:0 0 6px;font-size:16px}
+.stp p{margin:0;font-size:14.5px;line-height:1.6;color:var(--mut)}
+
+.story{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:26px;align-items:center;padding:16px;border-radius:22px;background:var(--bar);text-decoration:none;box-shadow:0 6px 0 rgba(107,26,74,.18)}
+.story img{display:block;width:100%;height:200px;object-fit:cover;border-radius:14px;background:#e6c9cd}
+.story h3{margin:0 0 8px;font-size:clamp(19px,2vw,24px);line-height:1.2;color:var(--plum)}
+.story p{margin:0 0 16px;line-height:1.65}
+.story:hover{background:#e6bfc3}
+
+.band{max-width:1120px;margin:clamp(48px,6vw,72px) auto 0;padding:0 clamp(20px,4vw,40px)}
+.band div{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:28px 30px;border-radius:22px;background:linear-gradient(135deg,#6b1a4a,#3d0f2b);color:#fff}
+.band p{margin:0;font:800 clamp(18px,2vw,24px) Inter,sans-serif}
+.band .btn.p{background:var(--hl);color:#4a3200;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+footer{max-width:1120px;margin:0 auto;padding:40px clamp(20px,4vw,40px) 40px;font-size:13px;line-height:1.8;color:var(--mut)}
+footer b{color:var(--ink)}
+
+@media (max-width:900px){
+  .hero main{grid-template-columns:1fr}
+  .collage{height:clamp(380px,86vw,520px)}
+}
+@media (max-width:650px){
+  :root{--ml:26px}
+  .nav,.hero main{padding-left:calc(var(--ml) + 18px)}
+  .logo span{display:none}
+  .story{grid-template-columns:1fr}
+  .p3,.p4{display:none}
+  .p1{top:2%;left:4%;width:62%}
+  .p2{top:20%;right:2%;width:56%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <nav class="nav" aria-label="Navigasi utama">
+    <a class="logo" href="index.html">
+      <i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i>
+      <span>WebGIS Bogor</span>
+    </a>
+    <div class="links"><a href="peta.html">Peta</a><a href="cerita.html">Story Map</a><a href="#tentang">Tentang</a></div>
+  </nav>
+
+  <main>
+    <div>
+      <span class="tag">WEBGIS PERSEBARAN SMA NEGERI &middot; KOTA BOGOR</span>
+      <h1>Gedung, Kenangan, dan Cerita <mark>SMA Negeri</mark> Kota Bogor</h1>
+      <p class="lead">Dari gedung peninggalan masa kolonial hingga sekolah masa kini. Jelajahi lokasi, batas kelurahan, dan jaringan jalan di sekitar sepuluh SMA Negeri Kota Bogor dalam satu peta interaktif.</p>
+      <div class="cta">
+        <a class="btn p" href="peta.html">Buka Peta
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn s" href="cerita.html">Baca Story Map</a>
+      </div>
+      <div class="stats">
+        <div class="st"><b id="n">-</b><small>Titik SMA Negeri</small></div>
+        <div class="st"><b>4</b><small>Layer data</small></div>
+        <div class="st"><b>3</b><small>Pilihan peta dasar</small></div>
+      </div>
+    </div>
+
+    <div class="collage" aria-hidden="true">
+      <figure class="pol p1"><img src="foto/sman1.jpg" alt=""><figcaption>SMAN 1 Bogor</figcaption></figure>
+      <figure class="pol p2"><img src="foto/sman5.jpg" alt=""><figcaption>SMAN 5 Bogor</figcaption></figure>
+      <figure class="pol p3"><img src="foto/sman9.jpg" alt=""><figcaption>SMAN 9 Bogor</figcaption></figure>
+      <figure class="pol p4"><img src="foto/sman2.jpg" alt=""><figcaption>SMAN 2 Bogor</figcaption></figure>
+    </div>
+  </main>
+</header>
+
+<section class="blk" id="sekolah">
+  <h2>Sepuluh sekolah, sepuluh cerita</h2>
+  <p>Pilih sekolah untuk membaca sejarahnya di Story Map.</p>
+  <div class="gal">
+      <a class="tile" href="cerita.html#s1"><b>1</b><img src="foto/sman1.jpg" alt="Foto SMA Negeri 1 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 1 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s2"><b>2</b><img src="foto/sman2.jpg" alt="Foto SMA Negeri 2 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 2 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s3"><b>3</b><img src="foto/sman3.jpg" alt="Foto SMA Negeri 3 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 3 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s4"><b>4</b><img src="foto/sman4.jpg" alt="Foto SMA Negeri 4 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 4 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s5"><b>5</b><img src="foto/sman5.jpg" alt="Foto SMA Negeri 5 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 5 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s6"><b>6</b><img src="foto/sman6.jpg" alt="Foto SMA Negeri 6 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 6 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s7"><b>7</b><img src="foto/sman7.jpg" alt="Foto SMA Negeri 7 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 7 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s8"><b>8</b><img src="foto/sman8.jpg" alt="Foto SMA Negeri 8 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 8 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s9"><b>9</b><img src="foto/sman9.jpg" alt="Foto SMA Negeri 9 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 9 Kota Bogor</span></a>
+      <a class="tile" href="cerita.html#s10"><b>10</b><img src="foto/sman10.jpg" alt="Foto SMA Negeri 10 Kota Bogor" loading="lazy" onerror="this.style.display='none'"><span class="cap">SMA Negeri 10 Kota Bogor</span></a>
+  </div>
+</section>
+
+<section class="blk" id="tentang">
+  <h2>Tentang peta ini</h2>
+  <p>Peta ini dibuat untuk membantu calon siswa, orang tua, dan masyarakat umum mengetahui di mana SMA Negeri berada dan wilayah apa yang dilayaninya.</p>
+  <div class="grid">
+    <div class="f"><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></i>
+      <h3>Cari cepat</h3><p>Ketik nama sekolah atau kelurahan, lalu peta langsung zoom ke lokasinya.</p></div>
+    <div class="f"><i><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></i>
+      <h3>Layer interaktif</h3><p>Nyalakan atau matikan sekolah, kelurahan, batas wilayah, dan jalan sesuai kebutuhan.</p></div>
+    <div class="f"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i>
+      <h3>Informasi lengkap</h3><p>Klik pin untuk melihat foto, koordinat, dan petunjuk rute ke sekolah.</p></div>
+    <div class="f"><i><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg></i>
+      <h3>Nyaman di semua layar</h3><p>Tampilan menyesuaikan ukuran layar, sehingga nyaman dibuka di laptop maupun HP.</p></div>
+  </div>
+</section>
+
+<section class="blk" id="cara">
+  <h2>Cara menggunakan</h2>
+  <p>Cukup tiga langkah untuk menemukan sekolah yang Anda cari.</p>
+  <div class="steps">
+    <div class="stp"><div class="n">1</div><h3>Buka peta</h3><p>Klik tombol <b>Buka Peta</b>. Semua SMA Negeri di Kota Bogor tampil sebagai pin merah.</p></div>
+    <div class="stp"><div class="n">2</div><h3>Cari atau pilih sekolah</h3><p>Ketik nama sekolah di kolom pencarian, atau pilih dari <b>Daftar sekolah</b>. Peta langsung zoom ke lokasinya.</p></div>
+    <div class="stp"><div class="n">3</div><h3>Lihat info dan rute</h3><p>Klik pin untuk melihat foto dan koordinat sekolah, lalu tekan <b>Rute ke sini</b> untuk petunjuk arah.</p></div>
+  </div>
+</section>
+
+<section class="blk" id="story">
+  <h2>Cerita di balik gedungnya</h2>
+  <p>Selain peta, tersedia Story Map yang menceritakan sejarah SMA Negeri di Kota Bogor.</p>
+  <a class="story" href="cerita.html">
+    <img src="foto/sman1.jpg" alt="Gedung SMA Negeri 1 Bogor" onerror="this.style.display='none'">
+    <div>
+      <h3>Gedung, Kenangan, dan Cerita SMA Negeri Kota Bogor</h3>
+      <p>Menelusuri jejak berdirinya SMA Negeri di Kota Bogor, dari masa kolonial hingga kini.</p>
+      <span class="btn p">Baca Story Map</span>
+    </div>
+  </a>
+</section>
+
+<div class="band">
+  <div>
+    <p>Siap menjelajah?</p>
+    <a class="btn p" href="peta.html">Buka Peta
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</div>
+
+<footer>
+  <b>Data:</b> batas administrasi, kelurahan/desa, jalan, dan titik SMA Negeri, diproses dengan QGIS dan diekspor ke GeoJSON.<br>
+  <b>Foto:</b> dokumentasi sekolah dari berbagai sumber publik. Hak cipta foto milik masing-masing pemilik.<br>
+  <b>Teknologi:</b> HTML, CSS, JavaScript, Leaflet.js, QGIS (qgis2web).<br>
+  <b>Dibuat oleh:</b> Azzahra Apriliana Roeshardhani (2406432135) &middot; KIVD - A &middot; Dosen: Jarot Mulyo Semedi, S.Si., M.Sc.
+</footer>
+
+<script src="data/Merged_4.js"></script>
+<script>
+try{document.getElementById('n').textContent=json_Merged_4.features.length;}catch(e){}
+</script>
+</body>
+</html>
